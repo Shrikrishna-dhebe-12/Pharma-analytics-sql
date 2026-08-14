@@ -1,19 +1,19 @@
 import pandas as pd
 import sqlite3
 
-# Step 1: Load and clean CSV
+
 df = pd.read_csv("medical_pharmaceutical_messy_310_rows.csv")
 
-# Clean data (spaces trim + NULL handle + quotes escape)
+
 df = df.map(lambda x: x.strip() if isinstance(x, str) else x)
 df = df.replace({pd.NA: None})
 df['Manufacturer'] = df['Manufacturer'].str.replace("'", "''")
 
-# Step 2: Create SQLite in-memory DB
+
 conn = sqlite3.connect(":memory:")
 df.to_sql("pharmacy_sales", conn, index=False, if_exists="replace")
 
-# Step 3: Define all queries
+
 queries = {
     "Monthwise_Revenue": """
         SELECT strftime('%Y-%m', Sale_Date) AS Sale_Month,
@@ -122,7 +122,7 @@ queries = {
     """
 }
 
-# Step 4: Run queries and collect results
+
 results = {}
 for name, q in queries.items():
     try:
@@ -130,10 +130,10 @@ for name, q in queries.items():
     except Exception as e:
         results[name] = pd.DataFrame({"Error": [str(e)]})
 
-# Step 5: Save everything to Excel
+
 with pd.ExcelWriter("Pharmacy_Final_Report.xlsx") as writer:
     df.to_excel(writer, sheet_name="Clean_Data", index=False)
     for name, data in results.items():
         data.to_excel(writer, sheet_name=name, index=False)
 
-print("✅ Final Excel तयार झालं आहे: Pharmacy_Final_Report.xlsx")
+print("Final Excel तयार झालं आहे: Pharmacy_Final_Report.xlsx")
